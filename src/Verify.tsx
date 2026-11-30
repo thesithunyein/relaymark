@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, FileCheck2, ShieldCheck } from 'lucide-react'
-import { parseReceipt, receiptPath } from './documents'
-import { deployment } from './chain'
+import { parseReceipt, parseSignoff, receiptPath, signoffPath } from './documents'
+import { deployment, signoffDeployment } from './chain'
 
 export function ReceiptLookup({ embedded = false }: { embedded?: boolean }) {
   const [input, setInput] = useState('')
@@ -13,9 +13,11 @@ export function ReceiptLookup({ embedded = false }: { embedded?: boolean }) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
+    const signoff = signoffDeployment ? parseSignoff(input) : undefined
+    if (signoff) { navigate(signoffPath(signoff.id) + signoff.fragment); return }
     const parsed = parseReceipt(input)
     if (!parsed) {
-      setError('Enter a Relaymark receipt link or request number.')
+      setError('Enter a Relaymark receipt link, request number, or sign-off link.')
       field.current?.focus()
       return
     }

@@ -8,6 +8,8 @@ const guide = [
   ['review', 'Review a draft'],
   ['revisions', 'Send a revision'],
   ['verify', 'Verify published text'],
+  ['signoffs', 'Open sign-offs'],
+  ['agentic', 'Agentic Wallet'],
   ['wallets', 'Wallets and fees'],
   ['records', 'What gets recorded'],
 ] as const
@@ -53,6 +55,21 @@ export function Docs() {
       <section id="verify">
         <h2>Verify published text</h2>
         <p>Open <Link to="/verify">Verify</Link> and enter a receipt link or request number. Paste or upload the published text and select <strong>Check text</strong>. Relaymark checks the text and the current approval status. Anyone can do this without a wallet.</p>
+      </section>
+      <section id="signoffs">
+        <h2>Open sign-offs</h2>
+        <p>Use an open sign-off when many people should sign the same text. Open <Link to="/signoffs/new">New sign-off</Link>, paste the exact text, and confirm in your wallet. Copy the sign-off link and share it.</p>
+        <p>Anyone whose wallet holds an Agent ID can open the link, read the text, and select <strong>Sign this text</strong>. Each Agent ID signs once and can withdraw while the sign-off is open. The author can close it, which makes the signatures final.</p>
+      </section>
+      <section id="agentic">
+        <h2>Agentic Wallet</h2>
+        <ol>
+          <li>Turn on <strong>Developer Mode</strong> in the Binance App so the Agentic Wallet can call contracts. It can’t be turned on from the CLI.</li>
+          <li>In Relaymark, select <strong>Connect wallet</strong> → <strong>Use wallet CLI</strong> and paste the address that holds your Agent ID.</li>
+          <li>Choose an action. Copy the preview command, run it, check the contract and value 0, then confirm in your wallet.</li>
+          <li>Paste the transaction hash. Relaymark checks the sender, contract, call data and value before recording success.</li>
+        </ol>
+        <p>Your agent can follow the <a href="https://github.com/thesithunyein/relaymark/blob/main/skills/relaymark-signoff/SKILL.md" target="_blank" rel="noreferrer">Relaymark skill</a>. It shows you the text and waits for your confirmation before every transaction.</p>
       </section>
       <section id="wallets">
         <h2>Wallets and fees</h2>

@@ -146,3 +146,35 @@ export function writeComposition(account: Address, data?: Draft & { reviewer: st
     else localStorage.removeItem(key)
   } catch { /* The editor still works without storage. */ }
 }
+
+export function signoffPath(id: bigint) {
+  return '/signoffs/' + id
+}
+
+const signoffKey = (id: bigint) => storagePrefix() + '/signoff/' + id
+
+export function saveSignoffDraft(id: bigint, draft: Draft) {
+  try { localStorage.setItem(signoffKey(id), JSON.stringify(draft)) } catch { /* The share link still carries the draft. */ }
+}
+
+export function savedSignoffDraft(id: bigint) {
+  try {
+    const raw = localStorage.getItem(signoffKey(id))
+    const draft: unknown = raw ? JSON.parse(raw) : undefined
+    return validDraft(draft) ? draft : undefined
+  } catch { return undefined }
+}
+
+/** Accepts a sign-off link (`/signoffs/12#draft=…`) or `s12`. */
+export function parseSignoff(input: string) {
+  const value = input.trim()
+  const short = /^s([1-9][0-9]{0,77})$/i.exec(value)
+  if (short) { const id = parseId(short[1]); return id ? { id, fragment: '' } : undefined }
+  try {
+    const url = new URL(value, window.location.origin)
+    if (url.origin !== window.location.origin || url.search) return undefined
+    const match = /^\/signoffs\/([^/]+)\/?$/.exec(url.pathname)
+    const id = match && parseId(match[1])
+    return id ? { id, fragment: url.hash.startsWith('#draft=') ? url.hash : '' } : undefined
+  } catch { return undefined }
+}

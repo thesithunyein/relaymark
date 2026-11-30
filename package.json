@@ -8,7 +8,8 @@
     "check:release": "node scripts/check-release.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "deploy:wallet": "node scripts/deploy-wallet.mjs"
+    "deploy:wallet": "node scripts/deploy-wallet.mjs",
+    "deploy:signoff": "node scripts/deploy-wallet.mjs signoff"
   },
   "license": "MIT",
   "type": "module",

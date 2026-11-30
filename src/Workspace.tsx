@@ -1,13 +1,43 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, FileText, Fingerprint, Plus, RefreshCw } from 'lucide-react'
-import { deployment, listRequests, message, sameAddress, shortAddress } from './chain'
-import { savedDraft } from './documents'
+import type { Address } from 'viem'
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, FileText, Fingerprint, PenLine, Plus, RefreshCw, Users } from 'lucide-react'
+import { deployment, listRequests, listSignoffs, message, sameAddress, shortAddress, signoffDeployment } from './chain'
+import { savedDraft, savedSignoffDraft, signoffPath } from './documents'
 import { ErrorText, Status } from './ui'
 import { Landing } from './Landing'
 import { useWallet } from './wallet'
 
 type Page = Awaited<ReturnType<typeof listRequests>>
+type SignoffPage = Awaited<ReturnType<typeof listSignoffs>>
+
+function YourSignoffs({ account, refresh }: { account: Address; refresh: number }) {
+  const [page, setPage] = useState<SignoffPage>()
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let current = true
+    setPage(undefined); setError('')
+    listSignoffs(account).then(data => { if (current) setPage(data) })
+      .catch(error => { if (current) setError(message(error)) })
+    return () => { current = false }
+  }, [account, refresh])
+  if (!page?.signoffs.length && !error) return null
+  return <div className="request-panel">
+    <div className="request-toolbar"><h2><Users size={18} /> Your open sign-offs</h2></div>
+    <ErrorText>{error}</ErrorText>
+    {!!page?.signoffs.length && <ul className="request-list">
+      {page.signoffs.map(({ id, signoff }) => <li key={id.toString()}>
+        <Link to={signoffPath(id)} className="request-row">
+          <span className="icon-block"><PenLine size={18} /></span>
+          <span className="request-name"><strong>{savedSignoffDraft(id)?.title || 'Sign-off #' + id}</strong>
+            <span>{signoff.signatures} Agent ID {signoff.signatures === 1 ? 'signature' : 'signatures'}</span></span>
+          <span className={'status ' + (signoff.closed ? 'status-4' : 'status-2')}><i />{signoff.closed ? 'Closed' : 'Open'}</span>
+          <ArrowRight className="row-arrow" size={17} />
+        </Link>
+      </li>)}
+    </ul>}
+  </div>
+}
 const filters = ['All', 'Sent', 'Received'] as const
 
 export function Workspace() {
@@ -54,6 +84,7 @@ export function Workspace() {
       <div><h1 id="workspace-title">Your requests</h1><p>Review drafts and track decisions.</p></div>
       <div className="workspace-actions">
         <Link to="/verify" className="button secondary"><Fingerprint size={16} /> Verify a receipt</Link>
+        {signoffDeployment && <Link to="/signoffs/new" className="button secondary"><PenLine size={16} /> New sign-off</Link>}
         <Link to="/new" className="button primary"><Plus size={16} /> New request</Link>
       </div>
     </div>
@@ -88,5 +119,6 @@ export function Workspace() {
       </div>}
       {!!page?.next && <button className="button secondary more" type="button" onClick={more} disabled={busy}>{busy ? 'Loading…' : 'Load more'}</button>}
     </div>
+    {signoffDeployment && <YourSignoffs account={account} refresh={refresh} />}
   </section>
 }

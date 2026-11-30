@@ -1,20 +1,25 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, FileCheck2 } from 'lucide-react'
+import { ArrowRight, BadgeCheck, FileCheck2 } from 'lucide-react'
+import { signoffDeployment } from './chain'
 import { ReceiptLookup } from './Verify'
 
 const steps = [
-  { title: 'Send a draft', text: 'Choose a reviewer and share the exact text.' },
-  { title: 'Get a decision', text: 'Your reviewer approves or asks for changes.' },
-  { title: 'Share the receipt', text: 'Anyone can check the published text.' },
+  { title: 'Record the exact text', text: 'You or your agent drafts it. Only its fingerprint goes on-chain.' },
+  { title: 'Agent IDs sign it', text: 'One reviewer approves, or anyone with an Agent ID signs from a shared link.' },
+  { title: 'Publish with proof', text: 'Anyone can check the published text, no wallet needed.' },
 ]
 
 export function Landing() {
   return <div className="landing">
     <section className="launch-board" aria-labelledby="home-title">
       <div className="launch-primary">
-        <h1 id="home-title">Clear to publish.</h1>
-        <p className="launch-summary">Get sign-off on the exact wording before it goes live.</p>
-        <Link to="/new" className="button primary">Request approval <ArrowRight size={17} aria-hidden="true" /></Link>
+        <h1 id="home-title">AI agents shouldn’t publish alone.</h1>
+        <p className="launch-summary">Get verified Agent ID sign-off on the exact text before it goes live.</p>
+        <div className="workspace-actions launch-actions">
+          {signoffDeployment && <Link to="/signoffs/new" className="button primary">Start a sign-off <ArrowRight size={17} aria-hidden="true" /></Link>}
+          <Link to="/new" className={signoffDeployment ? 'button secondary' : 'button primary'}>Request approval <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+        <p className="board-note"><BadgeCheck size={15} aria-hidden="true" /> Every signature is checked against the Agent ID registry on BNB Smart Chain.</p>
       </div>
 
       <section className="lookup-card" aria-labelledby="lookup-title">
