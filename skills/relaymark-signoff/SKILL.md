@@ -5,7 +5,7 @@ description: Review and sign a Relaymark sign-off or approval request on BNB Sma
 
 # Relaymark sign-off
 
-Use this when the owner shares a Relaymark link (`relaymark-rho.vercel.app/s/<id>` for open
+Use this when the owner shares a Relaymark link (`relaymark.sithunyein.com/signoffs/<id>` for open
 sign-offs, or a review link for a direct approval request) and asks you to review or sign it.
 
 ## Rules

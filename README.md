@@ -7,15 +7,15 @@
 <p align="center">Approve the exact words before they go live.</p>
 
 <p align="center">
-  <a href="https://relaymark-rho.vercel.app"><img src="https://img.shields.io/badge/App-Live-263e32" alt="Live app"></a>
+  <a href="https://relaymark.sithunyein.com"><img src="https://img.shields.io/badge/App-Live-263e32" alt="Live app"></a>
   <a href="https://bscscan.com/address/0x423b8701da3a251a3a3fc2d241b71e8d05744c91#code"><img src="https://img.shields.io/badge/BNB%20Smart%20Chain-Mainnet-e3ac12" alt="BNB Smart Chain mainnet"></a>
   <a href="https://bscscan.com/address/0x13bb32402bcffdb486c675f943be7b07bba54d60#code"><img src="https://img.shields.io/badge/Sign--off%20contract-BSC%20mainnet-e3ac12" alt="RelaymarkSignoff on BNB Smart Chain"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-52665a" alt="MIT License"></a>
 </p>
 
 <p align="center">
-  <a href="https://relaymark-rho.vercel.app/docs">Docs</a> ·
-  <a href="https://relaymark-rho.vercel.app/faq">FAQ</a> ·
+  <a href="https://relaymark.sithunyein.com/docs">Docs</a> ·
+  <a href="https://relaymark.sithunyein.com/faq">FAQ</a> ·
   <a href="#security-and-privacy">Security and privacy</a> ·
   <a href="#run-locally">Local setup</a>
 </p>
