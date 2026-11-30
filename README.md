@@ -27,6 +27,24 @@ When the wording changes before publication, a team may have to reconstruct whic
 Relaymark records a decision against the fingerprint of one exact text.
 Two distinct Agent ID wallets submit and review it. Anyone with the receipt and the published text can verify the active approval without connecting a wallet.
 
+## How Agent ID is used
+
+Agent ID is Relaymark's identity layer, not a login badge.
+
+- **Every write checks Agent ID on-chain.** `request` and `decide` in `Relaymark`, and `open` and `cosign` in `RelaymarkSignoff`, call `balanceOf` on the official Agent ID registry (`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`) and revert with `AgentIdRequired` otherwise. Every approval and signature is a statement by a verified agent identity.
+- **One Agent ID, one voice.** Agent IDs are one per user and non-transferable, so "27 Agent ID holders signed this exact text" can't be inflated with fresh wallets.
+- **Built for agents.** An Agentic Wallet can open a link, show its owner the exact text, and submit the signature after the owner confirms. See [`skills/relaymark-signoff`](skills/relaymark-signoff/SKILL.md). Agent-drafted posts and release notes ship with human-confirmed Agent ID signatures on the exact bytes.
+- **Verifiable without a wallet.** Anyone can check published text against the recorded fingerprint and see which Agent ID wallets signed it.
+
+## Open sign-offs
+
+A direct request goes to one designated reviewer. An open sign-off is for text that many people should endorse: release notes, a public statement, a DAO post.
+
+1. The author opens a sign-off with the text fingerprint (`open`).
+2. They share one link. It carries the text in the URL fragment, so the text never touches a server.
+3. Any Agent ID holder reads it and signs once (`cosign`). They can withdraw while it is open (`withdrawSignature`).
+4. The author closes it (`close`), and the signatures become final.
+
 ## How it works
 
 1. **Request approval.** The author enters the reviewer’s Agent ID wallet and the draft. Relaymark checks both identities and estimates the BNB gas needed to record the request.
@@ -78,6 +96,10 @@ The React client handles draft text and verification. Viem reads BNB Smart Chain
 | Relaymark contract | [`0x423b8701da3a251a3a3fc2d241b71e8d05744c91`](https://bscscan.com/address/0x423b8701da3a251a3a3fc2d241b71e8d05744c91#code) |
 | Source verification | [Exact source match on Sourcify](https://repo.sourcify.dev/56/0x423B8701Da3a251a3A3fc2d241b71e8d05744C91) |
 | Agent ID registry | [`0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`](https://bscscan.com/address/0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F) |
+
+## Owner permissions
+
+None. `Relaymark` and `RelaymarkSignoff` have no owner, admin, upgrade, pause, mint, freeze or withdrawal functions. They hold no assets, have no payable methods and request no token approvals. Only per-record roles exist: an author can withdraw or close their own record, and a reviewer or signer can act only on their own decision or signature.
 
 ## Security and privacy
 
@@ -172,6 +194,8 @@ The publishing job should use the same notes from the same commit.
 1. Deploy `contracts/Relaymark.sol:Relaymark` with the official registry as its constructor argument. Use the compiler settings in `foundry.toml`.
 2. Verify the source and constructor arguments on BscScan and check that `agentId()` returns the official registry.
 3. Set `VITE_CONTRACT_ADDRESS` in Vercel and deploy the frontend. Check that a direct receipt URL loads and that two Agent ID holders can complete a request and review.
+
+For open sign-offs, deploy `contracts/RelaymarkSignoff.sol:RelaymarkSignoff` with the same registry argument (`npm run deploy:signoff` after `forge build`), verify it on BscScan, and set `VITE_SIGNOFF_ADDRESS`. Sign-off pages stay hidden until that variable is set.
 
 To deploy from a browser wallet, run `forge build` followed by `npm run deploy:wallet`. Open the displayed localhost URL, select the deployment wallet, and review the BNB fee in the wallet before confirming.
 

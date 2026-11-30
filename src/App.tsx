@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { ArrowRight, CircleAlert, SquareTerminal, Wallet } from 'lucide-react'
-import { deployment, message, shortAddress } from './chain'
+import { ArrowRight, BadgeCheck, CircleAlert, SquareTerminal, Wallet } from 'lucide-react'
+import { deployment, hasAgentId, message, shortAddress } from './chain'
+import { SignoffCompose, SignoffPage } from './Signoff'
 import { Compose } from './Compose'
 import { Receipt } from './Receipt'
 import { Verify } from './Verify'
@@ -24,6 +25,14 @@ function WalletDialog() {
   const [address, setAddress] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [holder, setHolder] = useState<boolean>()
+
+  useEffect(() => {
+    let live = true
+    setHolder(undefined)
+    if (active) hasAgentId(active.account).then(value => { if (live) setHolder(value) }).catch(() => {})
+    return () => { live = false }
+  }, [active])
 
   function manual(event: FormEvent) {
     event.preventDefault()
@@ -33,6 +42,8 @@ function WalletDialog() {
 
   return <Modal title={active ? 'Your wallet' : 'Connect wallet'} close={() => { if (!busy) setOpen(false) }}>
     {active ? <><p className="dialog-copy">{active.name}</p><p className="full-address">{active.account}</p>
+      {holder === true && <p className="info success"><BadgeCheck size={17} /> Agent ID verified on BNB Smart Chain</p>}
+      {holder === false && <p className="info mismatch"><CircleAlert size={17} /> No Agent ID on this wallet. Claim one in the Binance App: Wallet → Agent ID.</p>}
       <button className="button secondary" type="button" onClick={disconnect}>Disconnect</button></> : <>
       <p className="dialog-copy">Use the wallet that holds your Agent ID.</p>
       {choices.map(choice => <button key={choice.id} className="wallet-option" type="button" disabled={busy}
@@ -49,7 +60,7 @@ function WalletDialog() {
       {advanced && <form onSubmit={manual} className="cli-instructions">
         <label htmlFor="wallet-cli-address">Agent ID wallet address</label>
         <input id="wallet-cli-address" value={address} onChange={e => setAddress(e.target.value)} placeholder="0x…" spellCheck={false} />
-        <p className="hint">You’ll preview and confirm transactions in your own wallet.</p>
+        <p className="hint">You’ll preview and confirm transactions in your own wallet. With the Binance Agentic Wallet, turn on Developer Mode in the Binance App first.</p>
         <a className="inline-link" href={walletGuide} target="_blank" rel="noreferrer">Wallet CLI instructions</a>
         <button className="button primary" type="submit">Continue <ArrowRight size={15} /></button>
       </form>}
@@ -63,8 +74,9 @@ function Layout() {
   const { active, open, setOpen } = useWallet()
   const [action, setAction] = useState<Transaction>()
   useEffect(() => {
-    const titles: Record<string, string> = { '/docs': 'Docs', '/faq': 'FAQ', '/new': 'New request', '/verify': 'Verify a receipt' }
-    const title = titles[location.pathname] ?? (location.pathname.startsWith('/requests/') ? 'Review receipt' : 'Publishing approvals')
+    const titles: Record<string, string> = { '/docs': 'Docs', '/faq': 'FAQ', '/new': 'New request', '/verify': 'Verify a receipt', '/signoffs/new': 'New sign-off' }
+    const title = titles[location.pathname] ?? (location.pathname.startsWith('/requests/') ? 'Review receipt'
+      : location.pathname.startsWith('/signoffs/') ? 'Sign-off' : 'Publishing approvals')
     document.title = title + ' · Relaymark'
     if (location.pathname === '/docs' && location.hash) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView()
@@ -95,6 +107,8 @@ function Layout() {
           <Route path="/new" element={<Compose setAction={setAction} />} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/requests/:id" element={<Receipt setAction={setAction} />} />
+          <Route path="/signoffs/new" element={<SignoffCompose setAction={setAction} />} />
+          <Route path="/signoffs/:id" element={<SignoffPage setAction={setAction} />} />
           <Route path="/docs" element={<Docs />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/fqa" element={<Navigate to="/faq" replace />} />
@@ -105,7 +119,7 @@ function Layout() {
     </div>
     <footer className="site-footer"><div className="shell footer-shell">
       <Link className="brand" to="/"><Mark /> <span>Relaymark</span></Link>
-      <span>Publishing approvals on BNB Smart Chain</span>
+      <span>Agent ID sign-offs on BNB Smart Chain</span>
       <nav className="footer-links" aria-label="Footer">
         <Link to="/verify">Verify</Link><Link to="/docs">Docs</Link><Link to="/faq">FAQ</Link>
       </nav>
